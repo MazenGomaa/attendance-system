@@ -155,11 +155,13 @@ jobs:
             --title "Attendance Host build $BUILD_N" \
             --notes "Branch \`${GITHUB_REF_NAME}\` @ \`$short\`, cloudflared ${{ steps.cf.outputs.tag }}. Install the .apk on the phone (allow installs from your browser if asked)."
 
-      - name: Keep only the latest ${{ env.KEEP_RELEASES }} builds
+      # Only pre-releases are pruned: a build promoted to a full release
+      # (e.g. app-build-20, the first release) is kept for good.
+      - name: Keep only the latest ${{ env.KEEP_RELEASES }} pre-release builds
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release list --limit 100 --json tagName,createdAt \
-            -q '[.[] | select(.tagName | startswith("app-build-"))] | sort_by(.createdAt) | reverse | .[].tagName' \
+          gh release list --limit 100 --json tagName,createdAt,isPrerelease \
+            -q '[.[] | select(.isPrerelease and (.tagName | startswith("app-build-")))] | sort_by(.createdAt) | reverse | .[].tagName' \
             | tail -n +$((KEEP_RELEASES + 1)) \
             | while read -r t; do gh release delete "$t" --yes --cleanup-tag; done
