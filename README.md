@@ -6,6 +6,13 @@ A lightweight, self-hosted attendance tool built for Arabic-speaking university 
 
 Handles up to ~1000 simultaneous students via Cloudflare Quick Tunnels (free, no account needed).
 
+Two ways to host, with identical behaviour and CSVs:
+
+- **Python server** (this folder): a PC/laptop, or Termux on Android. Documented below.
+- **Android host app** (`flutter_app/`): the same server ported to Dart, with built-in tunnels, a native dashboard and crash-safe resume. Install the latest `app-build-N` APK from the repo's Releases page; see [`flutter_app/README.md`](flutter_app/README.md).
+
+Project history, decisions and how work is done: [`docs/HANDOFF.md`](docs/HANDOFF.md).
+
 ---
 
 ## Quick start
@@ -268,6 +275,24 @@ A student is **Out of bounds** (FLAGGED) only when even the near edge of their e
 |--------|-------------|
 | Distance_km | Distance from the hall (pinned, or median of precise fixes) |
 | Status | `Valid`, `Added manually`, `SUSPECT: …`, or `FLAGGED: …` (out of bounds, no GPS, low accuracy, shared IP, duplicate location, same name, no accuracy) |
+
+---
+
+## Development and tests
+
+All work happens on `master` (no side branches). Before pushing a server change:
+
+```bash
+# Python server only (needs requirements.txt installed)
+python tests/serve_python.py --port 8765 --export-dir /tmp/x &
+python tests/scenarios.py --base http://127.0.0.1:8765 --mode password   # also: nopassword (--no-password), roster (--roster tests/roster_fixture.csv)
+
+# Both servers + CSV parity (needs the Flutter SDK's dart)
+PYTHON=python3 DART=dart tests/parity.sh
+cd flutter_app && flutter analyze && flutter test
+```
+
+Any change to endpoints, messages, identity rules or CSV columns goes into **both** `app.py` and `flutter_app/lib/server/`, with a check in `tests/scenarios.py`. CI (`.github/workflows/android-apk.yml`) runs the tests and parity check on every push, then builds and publishes the signed APK.
 
 ---
 

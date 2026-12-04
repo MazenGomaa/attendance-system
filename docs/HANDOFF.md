@@ -77,6 +77,29 @@ both servers and diffs their CSVs.
     push.
   - The last CI run on the feature work was green (`app-build-16`).
 
+## 2a. First steps on a new machine or in a new session
+
+1. Clone the repo and stay on `master`. Read `CLAUDE.md`, then this file.
+2. If `claude/open-items-review-2j4j0b` or `termux-lean-install` still exist on
+   GitHub, delete them. Both are already in `master`.
+3. Install Python deps in a venv (`pip install -r requirements.txt`) and the
+   Flutter SDK at the version in the workflow's `FLUTTER_VERSION` (3.47.6 on
+   2026-12-04).
+4. Run the full checks once:
+
+   ```bash
+   PYTHON=python3 DART=dart tests/parity.sh
+   cd flutter_app && flutter analyze && flutter test
+   ```
+
+   Expected: parity OK, 0 scenario failures, all Flutter tests pass. On
+   2026-12-04 the Python scenarios passed locally and CI passed on `cd74102`
+   (`app-build-18`). The full parity/Flutter run had not been done outside CI.
+5. For local APK builds, create `flutter_app/android/key.properties`
+   (git-ignored) pointing at the release keystore (kept by the user, never in
+   git). Otherwise the build uses the debug key and won't install over CI
+   builds.
+
 ## 3. Next steps
 
 1. The user uninstalls the old app once and installs `app-build-18`.
@@ -192,6 +215,8 @@ Keep these four in step with the code:
   unexplained. They might be stale cached fixes. Check their Maps links in the
   next real export.
 - Roster import is untested on a phone.
+- Cloud sessions can push to branches, but they can't delete them, through
+  either git or the GitHub API. The user deletes branches by hand.
 
 ## 7. History
 
