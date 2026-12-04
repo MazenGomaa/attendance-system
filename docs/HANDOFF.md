@@ -43,8 +43,8 @@ both servers and diffs their CSVs.
 - **One branch: `master`.** It has everything: all features up to manual
   add/remove plus the new signing setup. On 2026-12-04 the feature branch
   `claude/open-items-review-2j4j0b` and the old `termux-lean-install` were
-  fast-forwarded into `master` and deleted (nothing was lost; both were fully
-  contained).
+  fully contained in `master` (nothing to lose). The cloud session could not
+  delete them; if they still exist, delete them on GitHub (Branches page).
 - **Git history was rewritten on 2026-12-04 by the user** to purge the old
   committed dev keystore and some device details. So:
   - older commit hashes from before that date (in old notes or PR pages) no
@@ -65,7 +65,7 @@ both servers and diffs their CSVs.
   - `app-build-17` was built from `9efec44` (signing only). It is signed with
     the new key but **lacks location accuracy, pin hall, the open-admin button
     and manual add/remove**.
-  - The first build from `master` after 2026-12-04's fast-forward is the one to
+  - **`app-build-18`** (`cd74102`, now on `master`, CI green) is the one to
     install. It has everything and the new key.
   - User-tested builds:
     - `app-build-10`: Phases 0–3;
@@ -79,8 +79,7 @@ both servers and diffs their CSVs.
 
 ## 3. Next steps
 
-1. Confirm the CI build of `master` after the 2026-12-04 fast-forward is green. Then the
-   user uninstalls the old app once and installs that build.
+1. The user uninstalls the old app once and installs `app-build-18`.
 2. **Phase 4: the real classroom test.** Ask the user for:
    - the session's `_Raw.csv` (and `_Audited.csv`);
    - the app's Debug → **Copy all** report;
@@ -205,4 +204,4 @@ Keep these four in step with the code:
 | 2026-10-07 | Location accuracy: best-fix capture, accuracy-aware audit, pinned hall, no student hints, open-admin button | feature branch (tested `app-build-14`) |
 | 2026-10-08 | Manual add / remove student | feature branch (tested `app-build-16`) |
 | 2026-12-04 | User: history rewrite to purge the keystore and device details; signing from secrets (`9efec44` on master, `app-build-17`) | master |
-| 2026-12-04 | Merged master into the feature branch; verified (Python scenarios all modes; CI); wrote this handoff; fast-forwarded `master` and deleted all other branches | master |
+| 2026-12-04 | Merged master into the feature branch; verified (Python scenarios all modes; CI); wrote this handoff; fast-forwarded `master` (`app-build-18`) | master |
