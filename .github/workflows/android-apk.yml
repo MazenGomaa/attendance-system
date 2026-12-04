@@ -26,7 +26,8 @@ env:
   KEEP_RELEASES: '5'
   # The repo was re-created on 2026-12-04 (run numbers restarted at 1); builds up
   # to 19 were already installed, so keep versionCode increasing past them.
-  BUILD_OFFSET: '19'
+  # Runs 1-2 in the new repo were cancelled; run 3 + 17 = app-build-20.
+  BUILD_OFFSET: '17'
 
 jobs:
   build:

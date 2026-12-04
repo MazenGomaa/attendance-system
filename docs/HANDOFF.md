@@ -43,15 +43,16 @@ both servers and diffs their CSVs.
 - **One branch: `master`.** It has everything: all features up to manual
   add/remove plus the new signing setup. On 2026-12-04 the feature branch
   `claude/open-items-review-2j4j0b` and the old `termux-lean-install` were
-  fully contained in `master` (nothing to lose). The cloud session could not
-  delete them; if they still exist, delete them on GitHub (Branches page).
+  fully contained in `master` (nothing to lose); both are deleted.
 - **Git history was rewritten on 2026-12-04 by the user** to purge the old
-  committed dev keystore and some device details. So:
-  - older commit hashes from before that date (in old notes or PR pages) no
-    longer exist on the branches;
-  - GitHub's read-only `refs/pull/2..5/head` still hold the old keystore.
-    Only GitHub Support can purge those. It does not matter much, because the
-    key was retired.
+  committed dev keystore and some device details. Older commit hashes from
+  before that date (in old notes) no longer exist.
+- **The GitHub repo was re-created on 2026-12-04.** GitHub's read-only
+  `refs/pull/*` kept the old history reachable, so the user deleted the repo
+  and it was re-created from the clean local clone (`master` only, checked for
+  personal data). PRs #1–#5, all old releases and the old `app-build-*` tags
+  are gone. Run numbers restarted at 1, so the workflow adds `BUILD_OFFSET`
+  (17; runs 1–2 were cancelled) to keep the versionCode above builds already installed.
 - **Signing**: one release key, kept out of git.
   - CI reads it from the repo secrets `ANDROID_KEYSTORE_BASE64`,
     `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and `ANDROID_KEY_PASSWORD`.
@@ -65,9 +66,11 @@ both servers and diffs their CSVs.
   - `app-build-17` was built from `9efec44` (signing only). It is signed with
     the new key but **lacks location accuracy, pin hall, the open-admin button
     and manual add/remove**.
-  - **`app-build-18`** (`cd74102`, now on `master`, CI green) is the one to
-    install. It has everything and the new key.
-  - User-tested builds:
+  - `app-build-18` (`cd74102`) had everything and the new key.
+  - **`app-build-20`** (first build of the re-created repo) is the
+    one to install and the only release on GitHub, published as a full
+    release. Same key as 17+, so it installs over them.
+  - User-tested builds (old repo):
     - `app-build-10`: Phases 0–3;
     - `app-build-14`: location accuracy;
     - `app-build-16`: manual add/remove.
@@ -80,12 +83,10 @@ both servers and diffs their CSVs.
 ## 2a. First steps on a new machine or in a new session
 
 1. Clone the repo and stay on `master`. Read `CLAUDE.md`, then this file.
-2. If `claude/open-items-review-2j4j0b` or `termux-lean-install` still exist on
-   GitHub, delete them. Both are already in `master`.
-3. Install Python deps in a venv (`pip install -r requirements.txt`) and the
+2. Install Python deps in a venv (`pip install -r requirements.txt`) and the
    Flutter SDK at the version in the workflow's `FLUTTER_VERSION` (3.47.6 on
    2026-12-04).
-4. Run the full checks once:
+3. Run the full checks once:
 
    ```bash
    PYTHON=python3 DART=dart tests/parity.sh
@@ -95,14 +96,15 @@ both servers and diffs their CSVs.
    Expected: parity OK, 0 scenario failures, all Flutter tests pass. On
    2026-12-04 the Python scenarios passed locally and CI passed on `cd74102`
    (`app-build-18`). The full parity/Flutter run had not been done outside CI.
-5. For local APK builds, create `flutter_app/android/key.properties`
+4. For local APK builds, create `flutter_app/android/key.properties`
    (git-ignored) pointing at the release keystore (kept by the user, never in
    git). Otherwise the build uses the debug key and won't install over CI
    builds.
 
 ## 3. Next steps
 
-1. The user uninstalls the old app once and installs `app-build-18`.
+1. The user installs `app-build-20` (over 17+ directly; older builds must be
+   uninstalled first).
 2. **Phase 4: the real classroom test.** Ask the user for:
    - the session's `_Raw.csv` (and `_Audited.csv`);
    - the app's Debug → **Copy all** report;
@@ -151,7 +153,8 @@ both servers and diffs their CSVs.
   2. runs `flutter test`;
   3. runs the parity tests;
   4. builds the signed APK;
-  5. publishes pre-release `app-build-<run number>`, keeping the latest 5.
+  5. publishes pre-release `app-build-<run number + BUILD_OFFSET>`, keeping the
+     latest 5.
 
 ### Local checks (cloud container)
 
@@ -230,3 +233,4 @@ Keep these four in step with the code:
 | 2026-10-08 | Manual add / remove student | feature branch (tested `app-build-16`) |
 | 2026-12-04 | User: history rewrite to purge the keystore and device details; signing from secrets (`9efec44` on master, `app-build-17`) | master |
 | 2026-12-04 | Merged master into the feature branch; verified (Python scenarios all modes; CI); wrote this handoff; fast-forwarded `master` (`app-build-18`) | master |
+| 2026-12-04 | GitHub repo deleted and re-created from the clean clone (no `refs/pull/*`); build numbers offset by 17; first release `app-build-20` | master |
