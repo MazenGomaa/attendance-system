@@ -40,18 +40,11 @@ both servers and diffs their CSVs.
 
 ## 2. Current state (2026-12-04)
 
-- **Branch `claude/open-items-review-2j4j0b`** has all the work up to and
-  including manual add/remove. It also has the signing change merged in from
-  `master` (merge commit on 2026-12-04).
-- **`master`** = PR #4 plus the signing commit `9efec44`. It does **not** yet
-  have:
-  - location accuracy;
-  - pin hall;
-  - the open-admin button;
-  - manual add/remove.
-
-  These are on the branch, and no PR has been opened for them yet. Open one
-  only when the user asks.
+- **One branch: `master`.** It has everything: all features up to manual
+  add/remove plus the new signing setup. On 2026-12-04 the feature branch
+  `claude/open-items-review-2j4j0b` and the old `termux-lean-install` were
+  fast-forwarded into `master` and deleted (nothing was lost; both were fully
+  contained).
 - **Git history was rewritten on 2026-12-04 by the user** to purge the old
   committed dev keystore and some device details. So:
   - older commit hashes from before that date (in old notes or PR pages) no
@@ -69,10 +62,11 @@ both servers and diffs their CSVs.
   - **The user must uninstall any APK from before 2026-12-04 once**, because
     the signature changed.
 - **Releases**:
-  - `app-build-17` was built from `master` (`9efec44`). It is signed with the
-    new key but **lacks the features listed above**.
-  - The first build from the branch after the merge is the one to install. It
-    has everything and the new key.
+  - `app-build-17` was built from `9efec44` (signing only). It is signed with
+    the new key but **lacks location accuracy, pin hall, the open-admin button
+    and manual add/remove**.
+  - The first build from `master` after 2026-12-04's fast-forward is the one to
+    install. It has everything and the new key.
   - User-tested builds:
     - `app-build-10`: Phases 0–3;
     - `app-build-14`: location accuracy;
@@ -85,7 +79,7 @@ both servers and diffs their CSVs.
 
 ## 3. Next steps
 
-1. Confirm the branch's CI build after the 2026-12-04 merge is green. Then the
+1. Confirm the CI build of `master` after the 2026-12-04 fast-forward is green. Then the
    user uninstalls the old app once and installs that build.
 2. **Phase 4: the real classroom test.** Ask the user for:
    - the session's `_Raw.csv` (and `_Audited.csv`);
@@ -96,8 +90,7 @@ both servers and diffs their CSVs.
    precise-looking fixes 2–3 km away (see §6).
 3. Test class-list (roster) import on a phone. It hasn't been tried yet, because
    the user had no list.
-4. After a good classroom test, open a PR from the branch to `master` (only when
-   asked) and cut an official `v1.0.0` release.
+4. After a good classroom test, cut an official `v1.0.0` release.
 
 ## 4. How work is done here
 
@@ -115,11 +108,11 @@ both servers and diffs their CSVs.
 
 ### Branch and commit rules
 
-- Develop and push only on `claude/open-items-review-2j4j0b`.
-- No PR unless the user asks.
-- If a push is rejected because origin has commits you lack, fetch and merge;
-  never force-push. The user sometimes commits to `master` directly. Merge
-  `origin/master` into the branch when that happens.
+- **One branch only: `master`.** The user wants no side branches. Commit and
+  push to `master` (fast-forward). If a push is rejected because origin has
+  commits you lack, fetch and merge; never force-push.
+- If a tool or session setup insists on a feature branch, fast-forward `master`
+  to it and delete the side branch once pushed.
 - Commit messages are plain English, imperative, with a short body explaining
   why.
 - Never put a model name in a commit, PR or code.
@@ -162,7 +155,7 @@ both servers and diffs their CSVs.
   `gh api` REST:
   - CI for a commit:
     `gh api repos/MazenGomaa/attendance-system/commits/<sha>/check-runs --jq '.check_runs[]|"\(.name) \(.conclusion)"'`
-  - Runs: `gh api "repos/MazenGomaa/attendance-system/actions/runs?branch=claude/open-items-review-2j4j0b&per_page=3"`
+  - Runs: `gh api "repos/MazenGomaa/attendance-system/actions/runs?branch=master&per_page=3"`
   - Releases: `gh api repos/MazenGomaa/attendance-system/releases --jq '.[].tag_name'`
 
 ### Docs
@@ -209,7 +202,7 @@ Keep these four in step with the code:
 | 2026-10-05/06 | Termux support (no-Rust install, pypng QR, pkg cloudflared), Starlette switch, no silent overwrites, full Raw history, End session | PR #1 |
 | 2026-10-06/07 | Android host app Phases 0–2: tunnels in-app, Dart server port with parity tests, native dashboard, class-list import; local-network mode added then removed | PR #2 |
 | 2026-10-07 | Phase 3: link-change alerts, tunnel health/restart, DoH checks, outage recovery, pre-class check | PR #3 (tested `app-build-10`) |
-| 2026-10-07 | Location accuracy: best-fix capture, accuracy-aware audit, pinned hall, no student hints, open-admin button | branch (tested `app-build-14`) |
-| 2026-10-08 | Manual add / remove student | branch (tested `app-build-16`) |
+| 2026-10-07 | Location accuracy: best-fix capture, accuracy-aware audit, pinned hall, no student hints, open-admin button | feature branch (tested `app-build-14`) |
+| 2026-10-08 | Manual add / remove student | feature branch (tested `app-build-16`) |
 | 2026-12-04 | User: history rewrite to purge the keystore and device details; signing from secrets (`9efec44` on master, `app-build-17`) | master |
-| 2026-12-04 | Merged master into the branch; verified (Python scenarios all modes; CI); wrote this handoff | branch |
+| 2026-12-04 | Merged master into the feature branch; verified (Python scenarios all modes; CI); wrote this handoff; fast-forwarded `master` and deleted all other branches | master |
