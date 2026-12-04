@@ -12,5 +12,3 @@ GeneratedPluginRegistrant.java
 key.properties
 **/*.keystore
 **/*.jks
-# Development signing key for sideloaded test builds (see app/build.gradle.kts).
-!app/dev-signing.keystore

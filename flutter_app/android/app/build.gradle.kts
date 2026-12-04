@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
@@ -28,25 +30,38 @@ android {
         versionName = flutter.versionName
     }
 
-    // One fixed key for every build, so each new APK installs over the previous
-    // one (a fresh CI debug key each run would force an uninstall). This is a
-    // development key for sideloaded test builds in a private repo; replace it
-    // with a key kept in CI secrets before distributing the app more widely.
+    // One fixed release key for every build, so each new APK installs over the
+    // previous one. The key is never in git: it comes from android/key.properties
+    // (git-ignored; storeFile, storePassword, keyAlias, keyPassword) on a dev PC,
+    // or from the ANDROID_KEYSTORE_* environment variables that CI fills from
+    // repo secrets. Without either, builds fall back to the local debug key.
+    val keyProps = Properties().apply {
+        val f = rootProject.file("key.properties")
+        if (f.exists()) f.inputStream().use { load(it) }
+    }
+    fun keyValue(prop: String, env: String): String? =
+        keyProps.getProperty(prop) ?: System.getenv(env)
+    val releaseStore = keyValue("storeFile", "ANDROID_KEYSTORE_PATH")
+
     signingConfigs {
-        create("dev") {
-            storeFile = file("dev-signing.keystore")
-            storePassword = "REDACTED"
-            keyAlias = "dev"
-            keyPassword = "REDACTED"
+        if (releaseStore != null) {
+            create("release") {
+                storeFile = file(releaseStore)
+                storePassword = keyValue("storePassword", "ANDROID_KEYSTORE_PASSWORD")
+                keyAlias = keyValue("keyAlias", "ANDROID_KEY_ALIAS")
+                keyPassword = keyValue("keyPassword", "ANDROID_KEY_PASSWORD")
+            }
         }
     }
 
     buildTypes {
+        val signing = if (releaseStore != null) signingConfigs.getByName("release")
+                      else signingConfigs.getByName("debug")
         debug {
-            signingConfig = signingConfigs.getByName("dev")
+            signingConfig = signing
         }
         release {
-            signingConfig = signingConfigs.getByName("dev")
+            signingConfig = signing
         }
     }
 

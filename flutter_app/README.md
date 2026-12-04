@@ -16,9 +16,15 @@ Every push touching `flutter_app/`, `static/` or the workflow runs
 3. builds a release APK and publishes it as a pre-release `app-build-<n>`
    (latest 5 kept). Download the `.apk` from the repo's Releases page on the phone.
 
-All builds are signed with `android/app/dev-signing.keystore` so each one
-installs over the previous one. It's a development key for a private repo;
-move signing to CI secrets before distributing more widely.
+All builds are signed with one release key so each one installs over the
+previous one. The key is never in the repo: CI takes it from the repo secrets
+`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS` and
+`ANDROID_KEY_PASSWORD`; a local build reads `android/key.properties` (git-ignored:
+`storeFile`, `storePassword`, `keyAlias`, `keyPassword`). Without either, a build
+falls back to the local debug key and will not install over CI builds.
+
+The key changed on 2026-12-04 (the old development key had been committed).
+APKs from before then must be uninstalled once before installing a new build.
 
 ## Phases
 
