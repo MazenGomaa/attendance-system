@@ -129,6 +129,8 @@ Open `http://localhost:8000/admin` on the host machine (or the admin URL printed
 | Export snapshot | Writes all CSVs to `exports/` without downloading |
 | Reset for new take | Clears device locks so everyone can re-submit (records are kept) |
 | New subject… | Exports current session, clears all records, starts a new session |
+| Add a student | Adds a student who has no phone or a dead battery (name + ID; same ID/name/roster rules, no IP or GPS). Marked `Added_Manually` in the Final CSV and "Added manually" in the Audited CSV |
+| Remove (on a row) | Removes a student added by mistake or a fake entry; the Raw log keeps a `removed` row |
 | End session | Closes attendance (new submissions refused), saves all CSVs, copies them to Downloads (`~/storage/downloads` on Termux after `termux-setup-storage`, else `~/Downloads`), then stops the server and tunnels and releases the Termux wake lock |
 
 The dashboard auto-refreshes every 2 s and shows:
@@ -153,6 +155,9 @@ Press **Ctrl+C** (or **End session** on the admin page) to stop the server; the 
 ├── run.sh             # Linux/macOS launcher
 ├── requirements.txt   # Python dependencies
 ├── roster.csv.example # Example roster format
+├── docs/HANDOFF.md    # Project history, decisions, workflows (start here)
+├── flutter_app/       # Android host app (same server in Dart); see its README
+├── tests/             # HTTP scenario spec + Python/Dart parity check
 ├── static/
 │   ├── index.html/.js # Student submission form (RTL Arabic)
 │   ├── admin.html/.js # Admin dashboard
@@ -233,8 +238,8 @@ A student is **Out of bounds** (FLAGGED) only when even the near edge of their e
 | Column | Description |
 |--------|-------------|
 | Seq, Time | Order and timestamp |
-| Action | `created`, `updated`, or `refused` |
-| Match | How it was matched: `new`, `device`, `same ID + name`, `ID in use` |
+| Action | `created`, `updated`, `refused`, or `removed` |
+| Match | How it was matched: `new`, `device`, `same ID + name`, `ID in use`, `manual` (added by the instructor) |
 | Record | Short record id; rows with the same value are the same student record |
 | Name, ID | What was submitted |
 | Prev_Name, Prev_ID | What the record held before this edit (or the existing owner for a refused ID) |
@@ -255,13 +260,14 @@ A student is **Out of bounds** (FLAGGED) only when even the near edge of their e
 | SameIP_Count | Students on this IP, including this one |
 | SameIP_IDs | The other student IDs on this IP |
 | SameName_IDs | Other IDs registered under the same name (e.g. an ID typo from another browser) |
+| Added_Manually | `yes` if the instructor added this student by hand |
 
 **`<session>_Audited.csv`** (geofence on) — Final's columns plus:
 
 | Column | Description |
 |--------|-------------|
 | Distance_km | Distance from the hall (pinned, or median of precise fixes) |
-| Status | `Valid`, `SUSPECT: …`, or `FLAGGED: …` (out of bounds, no GPS, low accuracy, shared IP, duplicate location, same name, no accuracy) |
+| Status | `Valid`, `Added manually`, `SUSPECT: …`, or `FLAGGED: …` (out of bounds, no GPS, low accuracy, shared IP, duplicate location, same name, no accuracy) |
 
 ---
 
