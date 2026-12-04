@@ -24,6 +24,9 @@ concurrency:
 env:
   FLUTTER_VERSION: '3.47.6'
   KEEP_RELEASES: '5'
+  # The repo was re-created on 2026-12-04 (run numbers restarted at 1); builds up
+  # to 19 were already installed, so keep versionCode increasing past them.
+  BUILD_OFFSET: '19'
 
 jobs:
   build:
@@ -132,21 +135,23 @@ jobs:
           test -n "$ANDROID_KEYSTORE_BASE64" || { echo "Signing secrets missing"; exit 1; }
           export ANDROID_KEYSTORE_PATH="$RUNNER_TEMP/release.jks"
           echo "$ANDROID_KEYSTORE_BASE64" | base64 -d > "$ANDROID_KEYSTORE_PATH"
+          n=$(( ${{ github.run_number }} + BUILD_OFFSET ))
+          echo "BUILD_N=$n" >> "$GITHUB_ENV"
           flutter build apk --release --target-platform android-arm64 \
-            --build-number=${{ github.run_number }}
+            --build-number=$n
           cp build/app/outputs/flutter-apk/app-release.apk \
-            "$GITHUB_WORKSPACE/attendance-host-${{ github.run_number }}.apk"
+            "$GITHUB_WORKSPACE/attendance-host-$n.apk"
 
       # ---- Publish -----------------------------------------------------------
       - name: Publish pre-release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          tag="app-build-${{ github.run_number }}"
+          tag="app-build-$BUILD_N"
           short=$(git rev-parse --short HEAD)
-          gh release create "$tag" "attendance-host-${{ github.run_number }}.apk" \
+          gh release create "$tag" "attendance-host-$BUILD_N.apk" \
             --prerelease --target "$GITHUB_SHA" \
-            --title "Attendance Host build ${{ github.run_number }}" \
+            --title "Attendance Host build $BUILD_N" \
             --notes "Branch \`${GITHUB_REF_NAME}\` @ \`$short\`, cloudflared ${{ steps.cf.outputs.tag }}. Install the .apk on the phone (allow installs from your browser if asked)."
 
       - name: Keep only the latest ${{ env.KEEP_RELEASES }} builds
